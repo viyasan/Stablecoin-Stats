@@ -1,3 +1,7 @@
+// Edge runtime: Node functions in this "type": "module" package crash at load
+// (FUNCTION_INVOCATION_FAILED). Edge bundles imports. See api/genius.ts.
+export const config = { runtime: 'edge' };
+
 import { supabaseAnon } from './_lib/supabase-server';
 
 const CACHE_HEADERS = {

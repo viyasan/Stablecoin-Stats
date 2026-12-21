@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+# API routes return data, not pages.
+Disallow: /api/
+
+Sitemap: https://www.stablecoinstats.xyz/sitemap.xml

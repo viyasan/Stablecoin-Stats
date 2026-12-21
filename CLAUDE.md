@@ -71,7 +71,7 @@ Hooks live in `src/api/` and are re-exported from `src/api/index.ts`.
 | DefiLlama API | `src/api/marketApi.ts`, `yieldApi.ts`, `useCountryReserves.ts` | Live — market caps, charts, chain breakdown, stablecoin list, yields, country stablecoin supply |
 | Supabase cache | `api/market-summary.ts`, `api/cron/refresh.ts` | Live — daily Vercel cron snapshot of DefiLlama; `marketApi.ts` falls back to DefiLlama directly |
 | On-chain RPC | `src/api/useCountryReserves.ts` | Live — per-chain token supply for issuers not on DefiLlama (e.g. QCAD) |
-| News RSS | `src/api/newsApi.ts` via `api/rss/[feed].ts` | Live — CoinDesk / CoinTelegraph, fetched server-side (no CORS on the feeds). No mock fallback: never show invented headlines |
+| News RSS | `src/api/newsApi.ts` via `api/rss/coindesk.ts`, `api/rss/cointelegraph.ts` (shared `api/_lib/rss.ts`) | Live — CoinDesk / CoinTelegraph, fetched server-side (no CORS on the feeds). No mock fallback: never show invented headlines |
 | US Treasury TIC Data | `TreasuryHoldingsCard.tsx` | Static — October 2026 Table 5 (top 8 + Tether #18; Circle "20+", below the 20 holders Table 5 lists) |
 | Tether/Circle Attestations | `marketApi.ts` RESERVE_DATA, `TreasuryHoldingsCard.tsx` | Static — Treasuries held directly (repo separate): Tether $122.84B (BDO, Sept 30, 2026), Circle $27.29B (USDC Reserve Report, Oct 30, 2026) |
 | Country stablecoin registry | `src/data/countries/` (`canada.ts`, `us.ts`, `uk.ts`, `mexico.ts`) | Static — issuer profiles, timelines, attested supply. `us.ts` lists all 15 US-issued coins (Dec 2026), kept in step with `src/data/genius` by `us-genius.test.ts` |
@@ -89,6 +89,12 @@ Static data needs manual updates. Sources and dates are documented in comments a
 - Re-check the OCC register (https://www.occ.gov/topics/charters-and-licensing/genius-act/index-genius-act.html) around Jan 15 and Jan 18, 2027.
 - Coins are matched to DefiLlama by numeric id, never by symbol (id 306 "GUSD" is Gate USD, not Gemini).
 - Page titles live in `src/data/genius/pageMeta.ts` and `scripts/prerender-meta.mjs`. A test keeps them in step.
+
+## Serverless functions (`api/`)
+
+- Every function sets `export const config = { runtime: 'edge' }`. On the Node runtime they crash at load (FUNCTION_INVOCATION_FAILED): the package is `"type": "module"` and extensionless relative imports aren't resolved at runtime. Edge bundles them.
+- Use one plain file per route (`api/rss/coindesk.ts`), not dynamic `[param].ts` files: those weren't routed behind the `vercel.json` `/api` rewrite.
+- `vite dev` doesn't run these functions. Dev proxies in `vite.config.ts` stand in, so check a Vercel deploy before calling an API change done.
 
 ## Environment Variables
 
