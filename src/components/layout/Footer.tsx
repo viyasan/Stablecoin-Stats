@@ -27,6 +27,11 @@ export function Footer() {
             <h4 className="text-white font-semibold mb-4">Explore</h4>
             <ul className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm">
               <li>
+                <Link to="/genius" className="hover:text-gold-400 transition-colors duration-150">
+                  GENIUS Tracker
+                </Link>
+              </li>
+              <li>
                 <Link to="/regulation" className="hover:text-gold-400 transition-colors duration-150">
                   Regulation
                 </Link>
@@ -61,6 +66,11 @@ export function Footer() {
               <li>
                 <Link to="/disclaimer" className="hover:text-gold-400 transition-colors duration-150">
                   Disclaimer
+                </Link>
+              </li>
+              <li>
+                <Link to="/methodology" className="hover:text-gold-400 transition-colors duration-150">
+                  Methodology
                 </Link>
               </li>
             </ul>

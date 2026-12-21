@@ -70,17 +70,6 @@ export function DisclaimerPage() {
             local laws. This disclaimer may be updated at any time; continued use means acceptance.
           </p>
         </section>
-
-        {/* Contact */}
-        <section className="bg-chrome-50 rounded-lg border border-chrome-200 p-5">
-          <h2 className="text-lg font-semibold text-chrome-800 mb-1">Questions?</h2>
-          <p className="text-sm text-chrome-600">
-            Reach out to{' '}
-            <a href="mailto:viyasan@stablecoinstats.xyz" className="text-gold-500 hover:text-gold-600">
-              viyasan@stablecoinstats.xyz
-            </a>
-          </p>
-        </section>
       </div>
     </PageContainer>
   );

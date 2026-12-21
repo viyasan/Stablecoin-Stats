@@ -22,7 +22,7 @@ const INSIGHTS = [
   },
   {
     id: 5,
-    text: "The GENIUS Act set the U.S. framework for payment stablecoins in July 2025. After regulators missed the July 2026 rulemaking deadline, Treasury issued the first binding rule on Sept 30, 2026, letting issuers under $10B opt for state oversight. The OCC is targeting its final rule for November.",
+    text: "The GENIUS Act takes effect on Jan 18, 2027. The OCC issued its final rule on Oct 21, 2026, the FDIC followed on Dec 10, and the OCC opened GENIUS applications and waiver requests on Dec 14. Track every US coin's status on the GENIUS Tracker.",
   },
   {
     id: 6,

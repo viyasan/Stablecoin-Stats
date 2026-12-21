@@ -57,3 +57,29 @@ CREATE POLICY "Allow service role insert" ON snapshots FOR INSERT WITH CHECK (tr
 
 CREATE POLICY "Allow public read access" ON market_summaries FOR SELECT USING (true);
 CREATE POLICY "Allow service role insert" ON market_summaries FOR INSERT WITH CHECK (true);
+
+-- 5. GENIUS Tracker (/genius)
+-- genius_cache holds ONE row (id = 1): the last good tracker payload. /api/genius
+-- serves it when DefiLlama is down, so the page shows real data with a
+-- "Data delayed" banner instead of blanks.
+CREATE TABLE IF NOT EXISTS genius_cache (
+  id          INTEGER PRIMARY KEY,
+  payload     JSONB NOT NULL,
+  fetched_at  TIMESTAMPTZ NOT NULL
+);
+
+-- genius_snapshots holds one row per day (written by the daily cron): every
+-- tracked coin's supply and peg, and the US totals. It's the history for charts
+-- and the weekly Pulse.
+CREATE TABLE IF NOT EXISTS genius_snapshots (
+  snapshot_date DATE PRIMARY KEY,
+  payload       JSONB NOT NULL,
+  fetched_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE genius_cache ENABLE ROW LEVEL SECURITY;
+ALTER TABLE genius_snapshots ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow public read access" ON genius_cache FOR SELECT USING (true);
+CREATE POLICY "Allow public read access" ON genius_snapshots FOR SELECT USING (true);
+-- Writes come only from the service role key, which bypasses RLS.

@@ -48,6 +48,13 @@ describe('Header', () => {
     expect(countriesLink).toHaveAttribute('href', '/countries');
   });
 
+  it('genius tracker link has correct href', () => {
+    renderHeader();
+
+    const geniusLink = screen.getByRole('link', { name: /^genius$/i });
+    expect(geniusLink).toHaveAttribute('href', '/genius');
+  });
+
   it('regulation link has correct href', () => {
     renderHeader();
 

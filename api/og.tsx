@@ -1,4 +1,5 @@
 import { ImageResponse } from '@vercel/og';
+import { computeTracker } from '../src/data/genius/compute';
 
 export const config = {
   runtime: 'edge',
@@ -68,7 +69,69 @@ async function fetchMarketData(): Promise<MarketData> {
   return { totalMarketCap, change30d };
 }
 
+// ---------------------------------------------------------------------------
+// /api/og?page=genius: link-preview card for the GENIUS Tracker.
+// Shows the US-issued total, its share of all USD stablecoins and the days left
+// until the Act takes effect. If DefiLlama is down it still renders the title
+// and countdown, so a shared link never shows a broken image.
+// ---------------------------------------------------------------------------
+const GENIUS_EFFECTIVE_MS = Date.parse('2027-01-18T05:00:00Z'); // midnight ET, Jan 18, 2027
+
+async function renderGeniusCard(): Promise<ImageResponse> {
+  let usSupply: number | null = null;
+  let share: number | null = null;
+  try {
+    const res = await fetch('https://stablecoins.llama.fi/stablecoins?includePrices=true', { signal: AbortSignal.timeout(8000) });
+    const body = (await res.json()) as { peggedAssets?: unknown };
+    const data = computeTracker(body.peggedAssets, new Date().toISOString());
+    usSupply = data.totals.usIssuedSupply;
+    share = data.totals.usIssuedShare;
+  } catch {
+    // Render without live numbers.
+  }
+  const msLeft = GENIUS_EFFECTIVE_MS - Date.now();
+  const countdown = msLeft > 0 ? `GENIUS takes effect in ${Math.ceil(msLeft / 86_400_000)} days` : 'GENIUS Act in effect since Jan 18, 2027';
+
+  return new ImageResponse(
+    (
+      <div style={{ width: '1200px', height: '630px', display: 'flex', flexDirection: 'column', backgroundColor: '#1A1D21', padding: '60px', fontFamily: 'Inter, sans-serif' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'center' }}>
+          <div style={{ fontSize: '20px', color: '#D4A437', fontWeight: 600, letterSpacing: '2px', textTransform: 'uppercase', display: 'flex' }}>
+            US Stablecoin GENIUS Tracker
+          </div>
+          <div style={{ fontSize: '52px', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.15, marginTop: '16px', display: 'flex' }}>
+            Every US dollar stablecoin: supply, peg and legal status.
+          </div>
+          <div style={{ display: 'flex', gap: '64px', marginTop: '40px' }}>
+            {usSupply !== null && (
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <div style={{ fontSize: '64px', fontWeight: 800, color: '#D4A437', display: 'flex' }}>{formatMarketCap(usSupply)}</div>
+                <div style={{ fontSize: '20px', color: '#9CA3AF', display: 'flex' }}>US-issued supply</div>
+              </div>
+            )}
+            {share !== null && (
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <div style={{ fontSize: '64px', fontWeight: 800, color: '#FFFFFF', display: 'flex' }}>{share.toFixed(1)}%</div>
+                <div style={{ fontSize: '20px', color: '#9CA3AF', display: 'flex' }}>of all USD stablecoins</div>
+              </div>
+            )}
+          </div>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #2D3139', paddingTop: '24px' }}>
+          <div style={{ fontSize: '22px', fontWeight: 700, color: '#D4A437', display: 'flex' }}>stablecoinstats.xyz/genius</div>
+          <div style={{ fontSize: '20px', color: '#9CA3AF', display: 'flex' }}>{countdown}</div>
+        </div>
+      </div>
+    ),
+    { width: 1200, height: 630 },
+  );
+}
+
 export default async function handler(req: Request) {
+  if (new URL(req.url).searchParams.get('page') === 'genius') {
+    return renderGeniusCard();
+  }
+
   let marketData: MarketData | null = null;
 
   try {

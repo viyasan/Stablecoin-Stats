@@ -1,4 +1,4 @@
-import { useParams, Navigate } from 'react-router-dom';
+import { useParams, Navigate, Link } from 'react-router-dom';
 import { PageContainer } from '../components/layout';
 import { SkeletonCanadaPage } from '../components/common';
 import {
@@ -63,6 +63,15 @@ export function CountryMarketPage() {
           <CountryFlag slug={meta.slug} />
         </div>
         <p className="text-lg text-chrome-500">{meta.tagline}</p>
+        {/* The US page shows a few headline issuers; the full sourced list lives on /genius. */}
+        {meta.slug === 'us' && (
+          <Link
+            to="/genius"
+            className="inline-flex items-center gap-1 mt-3 rounded-lg border border-gold-500/40 bg-gold-50 px-3 py-2 text-sm font-medium text-gold-600 hover:bg-gold-100"
+          >
+            Every US dollar stablecoin with live supply and GENIUS status: open the GENIUS Tracker →
+          </Link>
+        )}
       </div>
 
       {/* Company Profile Cards */}

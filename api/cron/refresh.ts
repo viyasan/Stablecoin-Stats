@@ -1,4 +1,5 @@
 import { supabaseAdmin } from '../_lib/supabase-server';
+import { computeTracker } from '../../src/data/genius/compute';
 
 const DEFILLAMA_STABLECOINS_API = 'https://stablecoins.llama.fi/stablecoins?includePrices=true';
 const DEFILLAMA_CHARTS_API = 'https://stablecoins.llama.fi/stablecoincharts/all';
@@ -145,6 +146,18 @@ export default async function handler(req: Request): Promise<Response> {
       .insert(snapshotRows);
 
     if (snapshotsError) throw new Error(`Supabase snapshots insert failed: ${snapshotsError.message}`);
+
+    // GENIUS Tracker daily snapshot: one row per UTC day with every tracked
+    // coin's supply and peg plus the US totals. It reuses the same DefiLlama
+    // response and the shared compute function, so the numbers match /genius.
+    // Upsert on the date, so a rerun on the same day overwrites instead of duplicating.
+    const genius = computeTracker(coins, fetchedAt);
+    const { error: geniusError } = await supabaseAdmin
+      .from('genius_snapshots')
+      .upsert({ snapshot_date: fetchedAt.slice(0, 10), payload: genius, fetched_at: fetchedAt });
+    // Log and keep going: a missing genius_snapshots table (SQL not run yet)
+    // must not undo the market refresh above.
+    if (geniusError) console.error(`[cron] genius_snapshots upsert failed: ${geniusError.message}`);
 
     return new Response(
       JSON.stringify({

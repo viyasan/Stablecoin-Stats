@@ -13,6 +13,9 @@ import {
   NewsPage,
   DisclaimerPage,
   YieldsPage,
+  GeniusPage,
+  GeniusChangelogPage,
+  MethodologyPage,
 } from './routes';
 
 // Configure NProgress
@@ -70,6 +73,11 @@ function App() {
         <Route element={<MainLayout />}>
           <Route path="/" element={<OverviewPage />} />
           <Route path="/stats" element={<MarketPage />} />
+
+          {/* GENIUS Tracker: US dollar stablecoins with supply, peg and legal status */}
+          <Route path="/genius" element={<GeniusPage />} />
+          <Route path="/genius/changelog" element={<GeniusChangelogPage />} />
+          <Route path="/methodology" element={<MethodologyPage />} />
 
           {/* Regulation tracker — moved off /countries to match its nav label */}
           <Route path="/regulation" element={<CountriesPage />} />

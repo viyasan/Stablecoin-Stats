@@ -73,7 +73,18 @@ Hooks live in `src/api/` and are re-exported from `src/api/index.ts`.
 | Tether/Circle Attestations | `marketApi.ts` RESERVE_DATA | Static — treasury holdings ($141B/$46B) |
 | Transaction KPIs | `TransactionKpiCard.tsx` | Static — Visa/Allium sourced metrics |
 
+| DefiLlama API (GENIUS Tracker) | `api/genius.ts` → `src/data/genius/compute.ts` | Live, cached hourly at the CDN; last good copy in Supabase `genius_cache`; daily row in `genius_snapshots` via the cron |
+| GENIUS status (charters, OCC register, watchlist, key dates) | `src/data/genius/*.ts` | Hand-maintained and sourced. Validated before every build (`vitest run src/data/genius`) |
+
 Static data needs manual updates. Sources and dates are documented in comments and card attribution links.
+
+### GENIUS Tracker (`/genius`)
+
+- Status values must come from `src/data/genius/vocabulary.ts`. Never invent a status: unknown means "Not public".
+- To record a change: add a sourced `history` entry in `status.ts` (or an `events` entry in `issuers.ts`), set the current value to match, and bump `REGISTER_CHECKED` in `sources.ts`. The changelog builds itself.
+- Re-check the OCC register (https://www.occ.gov/topics/charters-and-licensing/genius-act/index-genius-act.html) around Jan 15 and Jan 18, 2027.
+- Coins are matched to DefiLlama by numeric id, never by symbol (id 306 "GUSD" is Gate USD, not Gemini).
+- Page titles live in `src/data/genius/pageMeta.ts` and `scripts/prerender-meta.mjs`. A test keeps them in step.
 
 ## Environment Variables
 

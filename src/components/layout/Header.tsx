@@ -4,6 +4,7 @@ import { Menu, X } from 'lucide-react';
 
 const navItems = [
   { to: '/', label: 'OVERVIEW' },
+  { to: '/genius', label: 'GENIUS' },
   { to: '/regulation', label: 'REGULATION' },
   { to: '/yields', label: 'YIELD' },
   { to: '/stats', label: 'STATS' },
