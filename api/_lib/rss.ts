@@ -1,4 +1,6 @@
-// GET /api/rss/coindesk, /api/rss/cointelegraph
+// Shared handler for GET /api/rss/coindesk and /api/rss/cointelegraph.
+// Each feed has its own file in api/rss/ (a plain file per route, because Vercel
+// did not route the dynamic api/rss/[feed].ts behind vercel.json's /api rewrite).
 //
 // Fetches a news RSS feed server-side and returns the raw XML.
 // Why: browsers can't read these feeds directly. CoinTelegraph sends no CORS
@@ -9,13 +11,12 @@
 // The CDN caches each feed for 10 minutes; src/api/newsApi.ts parses the XML.
 // In dev, vite.config.ts proxies the same paths straight to the feeds.
 
-const FEEDS: Record<string, string> = {
+const FEEDS = {
   coindesk: 'https://www.coindesk.com/arc/outboundfeeds/rss',
   cointelegraph: 'https://cointelegraph.com/rss',
-};
+} as const;
 
-export default async function handler(req: Request): Promise<Response> {
-  const feed = new URL(req.url).pathname.split('/').filter(Boolean).pop() ?? '';
+export async function serveFeed(feed: keyof typeof FEEDS): Promise<Response> {
   const url = FEEDS[feed];
   if (!url) {
     return new Response('Unknown feed', { status: 404, headers: { 'Cache-Control': 'no-store' } });

@@ -13,8 +13,22 @@
 // The math lives in src/data/genius/compute.ts and is shared with the browser
 // fallback and the tests.
 
-import { supabaseAdmin } from './_lib/supabase-server';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { computeTracker, type TrackerData } from '../src/data/genius/compute';
+
+// Supabase is optional here. It only holds the "last good" copy, so the tracker must
+// work without it. supabase-server.ts creates its clients when it loads, and
+// createClient throws if SUPABASE_URL is missing; a static import would crash this
+// whole function. So load it lazily and treat any failure as "no cache".
+async function getCache(): Promise<SupabaseClient | null> {
+  try {
+    const { supabaseAdmin } = await import('./_lib/supabase-server');
+    return supabaseAdmin;
+  } catch (err) {
+    console.error('[genius] Supabase unavailable, running without the last-good cache:', err instanceof Error ? err.message : err);
+    return null;
+  }
+}
 
 // Set GENIUS_LLAMA_URL to a bad URL locally to test the outage path.
 const DEFILLAMA_URL = process.env.GENIUS_LLAMA_URL || 'https://stablecoins.llama.fi/stablecoins?includePrices=true';
@@ -44,17 +58,23 @@ export default async function handler(): Promise<Response> {
     if (data.missing.length) console.warn('[genius] coins missing from DefiLlama:', data.missing.join(', '));
 
     // Save the last good copy. A failed save must not break the response.
-    const { error } = await supabaseAdmin
-      .from('genius_cache')
-      .upsert({ id: 1, payload: data, fetched_at: data.fetchedAt });
-    if (error) console.error('[genius] cache save failed:', error.message);
+    const cache = await getCache();
+    if (cache) {
+      const { error } = await cache
+        .from('genius_cache')
+        .upsert({ id: 1, payload: data, fetched_at: data.fetchedAt });
+      if (error) console.error('[genius] cache save failed:', error.message);
+    }
 
     return new Response(JSON.stringify(data), { status: 200, headers: FRESH_HEADERS });
   } catch (err) {
     const reason = err instanceof Error ? err.message : 'Unknown error';
     console.error('[genius] live fetch failed, serving last good copy:', reason);
 
-    const { data: row } = await supabaseAdmin.from('genius_cache').select('payload').eq('id', 1).maybeSingle();
+    const cache = await getCache();
+    const row = cache
+      ? (await cache.from('genius_cache').select('payload').eq('id', 1).maybeSingle()).data
+      : null;
     if (row?.payload) {
       const stale: TrackerData = { ...(row.payload as TrackerData), stale: true };
       return new Response(JSON.stringify(stale), { status: 200, headers: STALE_HEADERS });
