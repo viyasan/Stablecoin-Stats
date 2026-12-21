@@ -1,8 +1,9 @@
 // Mexico — Countries section dataset.
-// Supply verified Oct 3, 2026.
+// Supply checked Dec 21, 2026 (live on the page).
 //
-// The peso stablecoin market is small — roughly 50.8M MXNB plus negligible MXNT and
-// WMXN — but the number understates the story. The US-Mexico remittance corridor is
+// The peso stablecoin market is small — roughly 78.5M MXNB (contract totalSupply on
+// Base 42.8M, Arbitrum 31.6M, Avalanche 2.1M, Ethereum 2.0M; up from 50.8M on Oct 3)
+// plus under 1M each of MXNT and WMXN — but the number understates the story. The US-Mexico remittance corridor is
 // worth about $61.8B a year and runs predominantly on dollar stablecoins; MXNB is the
 // peso-native challenger to that default. The page should lead with the corridor.
 //

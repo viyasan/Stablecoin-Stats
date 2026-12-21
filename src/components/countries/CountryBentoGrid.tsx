@@ -26,10 +26,12 @@ const COUNTRY_FLAGS: Record<string, string> = {
   jp: '🇯🇵',
   sg: '🇸🇬',
   au: '🇦🇺',
+  mx: '🇲🇽',
 };
 
 // Ordered list of countries for the sidebar list
-const COUNTRY_ORDER = ['ca', 'us', 'ch', 'eu', 'uk', 'ae', 'hk', 'jp', 'sg', 'au'];
+// Mexico was in REGULATION_COUNTRIES (and reachable at /regulation/mx) but missing here.
+const COUNTRY_ORDER = ['ca', 'us', 'ch', 'eu', 'uk', 'ae', 'hk', 'jp', 'sg', 'au', 'mx'];
 
 // Get country data by ID
 function getCountryById(id: string): RegulationCountry | undefined {
@@ -70,7 +72,7 @@ export function CountryBentoGrid({ className = '', initialCountryId }: CountryBe
               Select a country to view regulatory details
             </p>
           </div>
-          <span className="text-xs sm:text-sm text-chrome-400 text-center sm:text-right sm:whitespace-nowrap">Last updated: October 2026</span>
+          <span className="text-xs sm:text-sm text-chrome-400 text-center sm:text-right sm:whitespace-nowrap">Last updated: December 2026</span>
         </div>
         {/* Legend */}
         <div className="flex items-center justify-center sm:justify-start gap-4 mt-3">

@@ -235,7 +235,9 @@ export const canadianStablecoins: CountryStablecoin[] = [
       tokenLogo: "/cadc-logo.jpg",
       reserveRatio: "101%",
       custodian: "ATB Financial",
-      lastAttested: "Aug 2026",
+      // Latest monthly attestation: CADC_Bank_Attestation_Sep_2026.pdf (HDCPA, uploaded
+      // Oct 20, 2026), per https://loon.finance/api/attestations, checked Dec 21, 2026.
+      lastAttested: "Sep 2026",
       attestationFrequency: "Monthly",
       chainLabel: "All chains",
       attestationUrl: "https://loon.finance/transparency/",
@@ -433,8 +435,10 @@ export const canadianStablecoins: CountryStablecoin[] = [
       attestationFrequency: "Daily + Monthly (SEDAR+)",
       attestationUrl: "https://stablecorp.ca/transparency",
       chainLabel: "Ethereum",
-      attestedSupply: 2_124_672,
-      attestedSupplySource: "Stablecorp proof-of-reserves, Oct 3, 2026",
+      // Stablecorp proof-of-reserves feed (api.sdc.stablecorp.ca/reports/balances), Dec 21, 2026:
+      // 1,362,808.85 QCAD, 99.96% on Ethereum. DefiLlama (id 424) agrees: 1.364M.
+      attestedSupply: 1_362_809,
+      attestedSupplySource: "Stablecorp proof-of-reserves, Dec 21, 2026",
     },
   },
   {
@@ -600,12 +604,17 @@ export const canadianStablecoins: CountryStablecoin[] = [
     reserveMetadata: {
       reserveRatio: "100% (1:1)",
       custodian: "Tetra Trust",
-      lastAttested: "Aug 2026",
+      // Monthly Baker Tilly attestations are listed through November 2026 on
+      // tetradg.com/cadd-reserve-attestations (checked Dec 21, 2026).
+      lastAttested: "Nov 2026",
       attestationFrequency: "Daily reserve report + monthly attestation (Baker Tilly)",
       attestationUrl: "https://tetradg.com/cadd-reserve-attestations/",
       chainLabel: "Multi-chain",
-      attestedSupply: 1_319_658,
-      attestedSupplySource: "Daily Reserve Ratio Report (CAD Digital), Oct 2, 2026",
+      // CAD Digital's Daily Reserve Ratio Report for Dec 17, 2026: 31,144,359.76 CADD outstanding,
+      // reserves $31,155,137.77 (issuer-prepared, not audited). Up from 1.32M on Oct 2; DefiLlama
+      // (id 387) shows ~33.2M on Dec 21, most of it (29.3M) on Tempo.
+      attestedSupply: 31_144_360,
+      attestedSupplySource: "Daily Reserve Ratio Report (CAD Digital), Dec 17, 2026",
     },
   },
 ];
@@ -825,10 +834,17 @@ export const timelineEvents: TimelineEvent[] = [
     stablecoinId: "tetra",
   },
   {
-    date: "2027",
-    title: "Bank of Canada Oversight Begins",
+    date: "Oct 24, 2026",
+    title: "Draft Stablecoin Regulations Published",
     description:
-      "Bank of Canada begins formal stablecoin oversight under enacted Stablecoin Act",
+      "Finance Canada publishes proposed Stablecoin Regulations in the Canada Gazette, Part I: Bank of Canada registration, a yield ban, 1:1 reserves in short-dated assets at Canadian custodians, redemption within three business days. Comments close Dec 23, 2026",
+    type: "regulatory",
+  },
+  {
+    date: "Fall 2027",
+    title: "Stablecoin Act Expected in Force",
+    description:
+      "The government intends the Act and its regulations to take effect in fall 2027 (Canada Gazette, Oct 24, 2026). Existing issuers then have 30 days to apply to the Bank of Canada",
     type: "regulatory",
   },
 ];

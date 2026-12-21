@@ -2,7 +2,9 @@
 // (FUNCTION_INVOCATION_FAILED). Edge bundles imports. See api/genius.ts.
 export const config = { runtime: 'edge' };
 
-import { supabaseAnon } from './_lib/supabase-server';
+// Supabase is loaded inside the handler, not at import: createClient throws when SUPABASE_URL
+// or the key is missing, and at import time that crashes the function (FUNCTION_INVOCATION_FAILED)
+// before the catch below can return a readable error.
 
 const CACHE_HEADERS = {
   'Content-Type': 'application/json',
@@ -19,6 +21,7 @@ const ALLOWED_METRICS = new Set([
 
 export default async function handler(req: Request): Promise<Response> {
   try {
+    const { supabaseAnon } = await import('./_lib/supabase-server');
     const url = new URL(req.url);
     const coin = url.searchParams.get('coin');
     const daysParam = parseInt(url.searchParams.get('days') || '30', 10);

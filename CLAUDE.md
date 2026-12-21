@@ -75,7 +75,7 @@ Hooks live in `src/api/` and are re-exported from `src/api/index.ts`.
 | US Treasury TIC Data | `TreasuryHoldingsCard.tsx` | Static — October 2026 Table 5 (top 8 + Tether #18; Circle "20+", below the 20 holders Table 5 lists) |
 | Tether/Circle Attestations | `marketApi.ts` RESERVE_DATA, `TreasuryHoldingsCard.tsx` | Static — Treasuries held directly (repo separate): Tether $122.84B (BDO, Sept 30, 2026), Circle $27.29B (USDC Reserve Report, Oct 30, 2026) |
 | Country stablecoin registry | `src/data/countries/` (`canada.ts`, `us.ts`, `uk.ts`, `mexico.ts`) | Static — issuer profiles, timelines, attested supply. `us.ts` lists all 15 US-issued coins (Dec 2026), kept in step with `src/data/genius` by `us-genius.test.ts` |
-| Global regulation | `src/components/countries/regulationMapData.ts` | Static — 11 jurisdictions, `lastVerified` per entry (Oct 2026) |
+| Global regulation | `src/components/countries/regulationMapData.ts` | Static — 11 jurisdictions, `lastVerified` per entry (Dec 21, 2026). `GASPCard.tsx` summarises 10 of them (not Mexico); keep its notes in step |
 | Insights | `news/InsightsSection.tsx` | Static — curated reports (Dec 2026); check every link resolves when updating |
 | DefiLlama API (GENIUS Tracker) | `api/genius.ts` → `src/data/genius/compute.ts` | Live, cached hourly at the CDN; last good copy in Supabase `genius_cache`; daily row in `genius_snapshots` via the cron |
 | GENIUS status (charters, OCC register, watchlist, key dates) | `src/data/genius/*.ts` | Hand-maintained and sourced. Validated before every build (`vitest run src/data/genius`) |

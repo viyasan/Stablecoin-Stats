@@ -1,12 +1,13 @@
 // United Kingdom — Countries section dataset.
-// Supply figures verified against DefiLlama on Oct 3, 2026.
+// Supply figures checked against DefiLlama on Dec 21, 2026 (live on the page).
 //
 // The UK's story is the gap between regime and market. The framework is one of the
 // most developed anywhere — FCA final rules published June 2026, authorisation gateway
-// open since Sept 30, 2026, full regime in force Oct 25, 2027 — while the entire
-// sterling stablecoin market is roughly £29.6M across five assets. For scale, that is
-// roughly $39M at current rates, against $258B in USDT and USDC alone. The page should lead with that gap
-// rather than present five tiny assets as a league table.
+// open since Sept 30, 2026, Bank of England final systemic rules Dec 15, 2026, full
+// regime in force Oct 25, 2027 — while the five sterling stablecoins tracked here total
+// roughly £26.3M (tGBP £24.9M of it), against about $239B in USDT and USDC alone.
+// DefiLlama also lists GBPE (~£0.4M) and GBPx (~£4K), not profiled here yet.
+// The page should lead with that gap rather than present tiny assets as a league table.
 
 import type {
   CountryDataset,

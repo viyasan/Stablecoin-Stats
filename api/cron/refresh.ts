@@ -2,7 +2,9 @@
 // (FUNCTION_INVOCATION_FAILED). Edge bundles imports. See api/genius.ts.
 export const config = { runtime: 'edge' };
 
-import { supabaseAdmin } from '../_lib/supabase-server';
+// Supabase is loaded inside the handler, not at import: createClient throws when SUPABASE_URL
+// or the key is missing, and at import time that crashes the function (FUNCTION_INVOCATION_FAILED)
+// before the catch below can return a readable error.
 import { computeTracker } from '../../src/data/genius/compute';
 
 const DEFILLAMA_STABLECOINS_API = 'https://stablecoins.llama.fi/stablecoins?includePrices=true';
@@ -62,6 +64,7 @@ export default async function handler(req: Request): Promise<Response> {
   }
 
   try {
+    const { supabaseAdmin } = await import('../_lib/supabase-server');
     // Fetch both DefiLlama endpoints in parallel
     const [stablecoinsRes, chartsRes] = await Promise.all([
       fetch(DEFILLAMA_STABLECOINS_API),

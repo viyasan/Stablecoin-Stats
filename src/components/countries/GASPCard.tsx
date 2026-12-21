@@ -21,6 +21,9 @@ interface GASPPrinciple {
   variationNote: string;
 }
 
+// Counts cover the 10 jurisdictions with a stablecoin regime enacted, final or drafted (US, EU, UK,
+// SG, JP, CA, UAE, HK, CH, AU). Mexico is tracked on the page but has only a Senate initiative,
+// so it is left out. Notes checked against regulationMapData.ts on Dec 21, 2026; keep them in step.
 const GASP_PRINCIPLES: GASPPrinciple[] = [
   {
     id: 'reserve-backing',
@@ -47,7 +50,7 @@ const GASP_PRINCIPLES: GASPPrinciple[] = [
     description: 'Holders have a guaranteed right to redeem stablecoins at par value in fiat currency.',
     jurisdictionCount: 10,
     totalJurisdictions: 10,
-    variationNote: 'Timelines range from 1 business day (US, HK, UAE) to 5 business days (Singapore).',
+    variationNote: 'Timelines vary: "at any time" (EU), normally one business day (HK), three business days proposed (CA), five business days in Singapore\'s 2023 framework.',
   },
   {
     id: 'licensing',
@@ -56,7 +59,7 @@ const GASP_PRINCIPLES: GASPPrinciple[] = [
     description: 'All jurisdictions require issuers to obtain a license or authorization from a financial authority.',
     jurisdictionCount: 10,
     totalJurisdictions: 10,
-    variationNote: 'License type varies: federal charter (US), e-money license (EU), payment institution (CH), banking license (JP).',
+    variationNote: 'License type varies: federal or state charter (US), e-money or credit institution (EU), HKMA licence (HK), bank, trust or funds transfer licence (JP). Still proposed in SG, CH (payment institution) and AU.',
   },
   {
     id: 'audit',
@@ -65,7 +68,7 @@ const GASP_PRINCIPLES: GASPPrinciple[] = [
     description: 'Independent verification of reserve holdings is required in all jurisdictions.',
     jurisdictionCount: 10,
     totalJurisdictions: 10,
-    variationNote: 'Frequency varies: daily (UAE), monthly (US, SG, CA), annual (EU, UK, JP, CH, HK).',
+    variationNote: 'Frequency varies: monthly reports (US; proposed in CA with an accountant\'s opinion), monthly attestations (SG 2023 framework), annual audits in most others.',
   },
   {
     id: 'aml-kyc',
@@ -92,16 +95,16 @@ const GASP_PRINCIPLES: GASPPrinciple[] = [
     description: 'Issuers are prohibited from paying interest or sharing reserve yield with holders, keeping stablecoins legally distinct from securities and deposits.',
     jurisdictionCount: 5,
     totalJurisdictions: 10,
-    variationNote: 'US (GENIUS Act), EU (MiCA), UK, CA (Bill C-15), and HK explicitly ban yield. SG, JP, CH, UAE, and AU have no explicit prohibition. Critics argue the ban subsidizes issuers who earn billions on T-bill reserves; proponents say it prevents shadow banking.',
+    variationNote: 'US (GENIUS Act), EU (MiCA), UK (systemic issuers, Bank of England Code), CA (proposed regulations, including through third parties) and HK ban interest. Singapore proposed a ban in September 2026. JP, CH, UAE and AU have no explicit prohibition. Critics argue the ban subsidizes issuers who earn on reserves; proponents say it prevents shadow banking.',
   },
   {
     id: 'holding-limits',
-    name: 'Holding Limits & Caps',
+    name: 'Issuance & Holding Caps',
     icon: Shield,
-    description: 'Caps on how much an individual or business can hold in stablecoins, reducing concentration risk and systemic exposure.',
+    description: 'Caps on how much of a stablecoin can be issued, or how much one holder can hold, to limit systemic exposure.',
     jurisdictionCount: 1,
     totalJurisdictions: 10,
-    variationNote: 'Only the UK imposes explicit limits: £20,000 per individual, £10M per business (with exemptions). Other jurisdictions rely on issuer capital buffers and reserve requirements instead.',
+    variationNote: 'Only the UK: a temporary £40B issuance cap per systemic stablecoin (Bank of England, December 15, 2026), replacing the per-holder limits it proposed in 2025. Other jurisdictions rely on reserve and capital requirements.',
   },
   {
     id: 'deposit-insurance',
@@ -110,7 +113,7 @@ const GASP_PRINCIPLES: GASPPrinciple[] = [
     description: 'Backstops that protect holders if an issuer fails, including deposit insurance for bank-issued stablecoins and minimum capital requirements.',
     jurisdictionCount: 8,
     totalJurisdictions: 10,
-    variationNote: 'JP offers deposit insurance up to ¥10M for bank-issued stablecoins. US requires $5M capital floor (OCC NPRM). HK requires HK$25M paid-up capital. UAE requires AED 10M. SG and CH have lighter requirements.',
+    variationNote: 'JP: deposit insurance up to ¥10M for bank-issued (deposit-type) stablecoins. US: capital standards in the OCC final rule (October 2026). HK: HK$25M paid-up capital. SG: base capital of SGD 1M or 50% of annual operating expenses.',
   },
 ];
 
@@ -169,7 +172,7 @@ export function GASPCard({ className = '' }: GASPCardProps) {
               Common regulatory themes synthesized across all tracked jurisdictions
             </p>
           </div>
-          <span className="text-xs sm:text-sm text-chrome-400 text-center sm:text-right sm:whitespace-nowrap">Last updated: October 2026</span>
+          <span className="text-xs sm:text-sm text-chrome-400 text-center sm:text-right sm:whitespace-nowrap">Last updated: December 2026</span>
         </div>
       </div>
 
@@ -190,7 +193,7 @@ export function GASPCard({ className = '' }: GASPCardProps) {
       {/* Footer */}
       <div className="px-6 pb-4">
         <p className="text-sm text-chrome-400">
-          These principles are editorially synthesized from the regulatory frameworks of 10 jurisdictions tracked on this page. They do not constitute legal advice. Individual jurisdictions may implement these principles differently.
+          These principles are editorially synthesized from the regulatory frameworks of 10 jurisdictions tracked on this page (Mexico, which has only a Senate initiative, is not counted). They do not constitute legal advice. Individual jurisdictions may implement these principles differently.
         </p>
       </div>
     </div>
