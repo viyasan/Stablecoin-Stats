@@ -103,6 +103,12 @@ VITE_GTM_CONTAINER_ID          # Google Tag Manager
 VITE_BEEHIIV_EMBED_URL         # Beehiiv newsletter signup form URL
 VITE_SUPABASE_URL              # Supabase project URL (email signup; card hidden when missing)
 VITE_SUPABASE_ANON_KEY         # Supabase anon/public key (email signup; card hidden when missing)
+
+# Server-side, for api/ functions (set in Vercel project settings, not exposed to the browser)
+SUPABASE_URL                   # Without it /api/market-summary and /api/history return 500 "supabaseUrl is required"
+SUPABASE_ANON_KEY              # Read routes (market-summary, history)
+SUPABASE_SERVICE_ROLE_KEY      # Writes: cron refresh, genius_cache
+CRON_SECRET                    # Vercel cron auth for /api/cron/refresh
 ```
 
 See `.env.example` for the template.
