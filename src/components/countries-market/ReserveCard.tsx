@@ -10,6 +10,9 @@ interface ReserveCardProps {
   cardGradients?: Record<string, string>;
 }
 
+/** Chains listed per card before the rest are grouped into one row. */
+const MAX_CHAINS = 6;
+
 export function ReserveCard({
   stablecoin,
   chains,
@@ -142,12 +145,25 @@ export function ReserveCard({
           </div>
         ) : hasLiveData ? (
           <div className="space-y-3">
-            {chains!.map((c) => {
+            {/* Largest chains only: USDC alone is on 100+ chains, which made its card
+                thousands of pixels tall. The rest are summed in one row, so the card's
+                total is unchanged. Assumes chains arrive sorted largest first. */}
+            {[
+              ...chains!.slice(0, MAX_CHAINS),
+              ...(chains!.length > MAX_CHAINS
+                ? [{
+                    chain: `${chains!.length - MAX_CHAINS} other chains`,
+                    amount: chains!.slice(MAX_CHAINS).reduce((sum, c) => sum + c.amount, 0),
+                  }]
+                : []),
+            ].map((c) => {
               const pct = displayTotal > 0 ? (c.amount / displayTotal) * 100 : 0;
               return (
                 <div key={c.chain}>
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-semibold text-chrome-700">On {c.chain}</span>
+                    <span className="text-xs font-semibold text-chrome-700">
+                      {c.chain.endsWith('other chains') ? c.chain : `On ${c.chain}`}
+                    </span>
                     <span className="text-xs text-chrome-500">
                       {c.amount.toLocaleString(locale, { maximumFractionDigits: 0 })}
                     </span>
@@ -176,6 +192,11 @@ export function ReserveCard({
                   />
                 </div>
               </div>
+            )}
+            {/* Issuer note (e.g. launch date, issuance route). Previously only shown
+                when there was no live supply, so it was hidden for every live coin. */}
+            {meta.attestedSupplySource && !meta.attestedSupply && (
+              <p className="text-[11px] text-chrome-400 italic">{meta.attestedSupplySource}</p>
             )}
           </div>
         ) : meta.attestedSupply ? (

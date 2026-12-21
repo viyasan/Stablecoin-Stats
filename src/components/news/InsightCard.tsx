@@ -13,6 +13,9 @@ const SOURCE_COLORS: Record<string, string> = {
   'BIS': '#8B0000',           // Dark red
   'BCG': '#00A651',           // Green
   'Castle Island': '#F59E0B', // Amber
+  'Federal Reserve': '#1E3A5F', // Navy
+  'New York Fed': '#1E3A5F',  // Navy
+  'Brookings': '#003A70',     // Blue
 };
 
 // Category styling

@@ -195,8 +195,8 @@ export function ReserveCompositionCard() {
             </strong>
             {' — '}
             {selectedCoin === 'USDT'
-              ? `Tether holds ${treasuryAmount} in Treasuries, ranking #18 globally`
-              : `Circle holds ${treasuryAmount} in Treasuries, managed by BlackRock`}
+              ? `Tether holds ${treasuryAmount} in Treasuries directly, which would rank #18 among foreign holders (Oct 2026 TIC)`
+              : `Circle holds ${treasuryAmount} in Treasuries directly, most of it in the BlackRock-managed Circle Reserve Fund`}
           </p>
           </div>
         </div>

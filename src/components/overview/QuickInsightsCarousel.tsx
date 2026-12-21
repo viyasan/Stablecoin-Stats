@@ -1,24 +1,28 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { ChevronLeft, ChevronRight, Lightbulb } from 'lucide-react';
 
-// Hardcoded insights - update weekly
-// Last updated: October 2026
+// Hardcoded insights. Update monthly, and recheck every number against DefiLlama
+// (stablecoins.llama.fi/stablecoins and /stablecoinchains) when you do.
+// Last checked: Dec 21, 2026. Total $283.5B; USDT $170.0B + USDC $69.3B = 84.4%;
+// Ethereum 46.8% + Tron 32.5% = 79.3%; 491 tracked, 14 above $1B; fiat-backed 91.8%,
+// of which 99.1% USD-pegged. US-issued in the top 15 (src/data/genius/coins.ts):
+// USDC, RLUSD, PYUSD, USD1, OUSD, USDGO, SOFID.
 const INSIGHTS = [
   {
     id: 1,
-    text: "USDT and USDC together control roughly 82% of the ~$315 billion stablecoin market.",
+    text: "USDT and USDC together hold about 84% of the ~$284 billion stablecoin market.",
   },
   {
     id: 2,
-    text: "Ethereum and Tron blockchains host roughly 80% of all stablecoin value.",
+    text: "Ethereum and Tron host roughly 80% of all stablecoin value: about 47% and 32%.",
   },
   {
     id: 3,
-    text: "There are over 380 stablecoins tracked, but only about 15 have market caps exceeding $1 billion.",
+    text: "DefiLlama tracks about 490 stablecoins, but only 14 have more than $1 billion in circulation.",
   },
   {
     id: 4,
-    text: "Fiat-backed stablecoins dominate, representing over 90% of total market value. 95%+ of which are USD-pegged.",
+    text: "Fiat-backed stablecoins make up over 90% of total market value, and 99% of those are pegged to the US dollar.",
   },
   {
     id: 5,
@@ -26,7 +30,7 @@ const INSIGHTS = [
   },
   {
     id: 6,
-    text: "Yield-bearing and tokenized-treasury stablecoins — USDe, USDS, BUIDL, USDY — are among the fastest-growing, now filling much of the top 15.",
+    text: "Seven of the 15 largest stablecoins are issued in the US: USDC, RLUSD, PYUSD, USD1, OUSD, USDGO and SOFID. The two largest overall, USDT and USDC, are one offshore and one US-issued.",
   },
   {
     id: 7,
@@ -109,7 +113,7 @@ export function QuickInsightsCarousel() {
           </h3>
         </div>
         <span className="text-xs text-chrome-500">
-          Last updated: August 2026
+          Last updated: December 2026
         </span>
       </div>
       <div className="px-6 py-5 flex-1 flex flex-col min-h-0">

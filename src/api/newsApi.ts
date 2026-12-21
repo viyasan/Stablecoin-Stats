@@ -1,13 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { NewsItem, NewsFilters, TopicTag } from '../types';
 
-// CORS proxy for RSS feeds that don't support CORS
-const CORS_PROXY = 'https://api.allorigins.win/raw?url=';
-
-// RSS Feed sources - high-quality crypto news outlets
+// RSS feeds, fetched through our own /api/rss/<feed> function (api/rss/[feed].ts).
+// Browsers can't read them directly: CoinTelegraph sends no CORS header, and the
+// public allorigins.win proxy CoinDesk used to go through now times out.
 const RSS_FEEDS = [
-  { url: 'https://www.coindesk.com/arc/outboundfeeds/rss', source: 'CoinDesk', needsProxy: true },
-  { url: 'https://cointelegraph.com/rss', source: 'CoinTelegraph', needsProxy: false },  // Has CORS headers
+  { url: '/api/rss/coindesk', source: 'CoinDesk' },
+  { url: '/api/rss/cointelegraph', source: 'CoinTelegraph' },
 ];
 
 // Stablecoin-related keywords for filtering
@@ -27,7 +26,11 @@ const STABLECOIN_KEYWORDS = [
   'eurs',
   'cadc', 'qcad', 'cadd', // Canadian stablecoins
   'cbdc', 'digital dollar', 'digital euro',
-  'reserve', 'peg', 'depeg',
+  // US payment stablecoins and the GENIUS Act (see src/data/genius/coins.ts)
+  'genius act', 'payment stablecoin',
+  'rlusd', 'ripple usd', 'usd1', 'ousd', 'usdg', 'fidd',
+  // 'reserve' and 'peg' on their own matched every Federal Reserve story; keep the specific forms.
+  'depeg', 'de-peg', 'proof of reserves',
 ];
 
 // Extract image URL from RSS item using various common formats
@@ -270,12 +273,7 @@ async function fetchRSSNews(): Promise<NewsItem[]> {
   // Fetch all RSS feeds in parallel
   const feedPromises = RSS_FEEDS.map(async (feed) => {
     try {
-      // Use CORS proxy for feeds that don't support CORS
-      const fetchUrl = feed.needsProxy
-        ? `${CORS_PROXY}${encodeURIComponent(feed.url)}`
-        : feed.url;
-
-      const response = await fetch(fetchUrl, { redirect: 'follow' });
+      const response = await fetch(feed.url);
       if (!response.ok) {
         console.warn(`Failed to fetch ${feed.source} RSS: ${response.status}`);
         return { source: feed.source, articles: [] as RSSArticle[] };
@@ -290,6 +288,9 @@ async function fetchRSSNews(): Promise<NewsItem[]> {
   });
 
   const feedResults = await Promise.all(feedPromises);
+  if (feedResults.every((r) => r.articles.length === 0)) {
+    throw new Error('No news feed could be loaded');
+  }
 
   // Group stablecoin-related articles by source
   const articlesBySource: Record<string, RSSArticle[]> = {};
@@ -309,93 +310,10 @@ async function fetchRSSNews(): Promise<NewsItem[]> {
   return distributedArticles.map(mapRSSToNewsItem);
 }
 
-// Mock data for development/fallback
-const mockNews: NewsItem[] = [
-  {
-    id: '1',
-    title: 'Tether reaches $120B market cap milestone',
-    source: 'CoinDesk',
-    url: 'https://coindesk.com',
-    publishedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-    summary:
-      'USDT continues to dominate the stablecoin market as Tether reaches a new all-time high in market capitalization.',
-    topics: ['reserve'],
-    assetSymbols: ['USDT'],
-    countryIsoCodes: [],
-  },
-  {
-    id: '2',
-    title: 'EU MiCA stablecoin provisions show early impact',
-    source: 'The Block',
-    url: 'https://theblock.co',
-    publishedAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
-    summary:
-      'Six months after implementation, MiCA regulations are reshaping the European stablecoin landscape with new licensing requirements.',
-    topics: ['regulation'],
-    assetSymbols: ['USDC', 'EURC'],
-    countryIsoCodes: ['EU'],
-  },
-  {
-    id: '3',
-    title: 'Circle expands USDC to five new blockchain networks',
-    source: 'CoinTelegraph',
-    url: 'https://cointelegraph.com',
-    publishedAt: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
-    summary:
-      'Circle announces native USDC support on additional Layer 2 networks, expanding accessibility for users.',
-    topics: ['infrastructure', 'integration'],
-    assetSymbols: ['USDC'],
-    countryIsoCodes: ['US'],
-  },
-  {
-    id: '4',
-    title: 'PayPal PYUSD gains traction in payments',
-    source: 'Bloomberg',
-    url: 'https://bloomberg.com',
-    publishedAt: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
-    summary:
-      'PayPal reports growing adoption of its PYUSD stablecoin for merchant payments and cross-border transactions.',
-    topics: ['payments', 'partnership'],
-    assetSymbols: ['PYUSD'],
-    countryIsoCodes: ['US'],
-  },
-  {
-    id: '5',
-    title: 'Japan approves first foreign stablecoin under new framework',
-    source: 'Nikkei Asia',
-    url: 'https://asia.nikkei.com',
-    publishedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-    summary:
-      'Japanese regulators approve a major USD stablecoin for use in the country, marking a significant milestone for global stablecoin adoption.',
-    topics: ['regulation', 'launch'],
-    assetSymbols: ['USDC'],
-    countryIsoCodes: ['JP'],
-  },
-  {
-    id: '6',
-    title: 'DAI stability mechanism passes stress test',
-    source: 'DeFi Pulse',
-    url: 'https://defipulse.com',
-    publishedAt: new Date(Date.now() - 36 * 60 * 60 * 1000).toISOString(),
-    summary:
-      'MakerDAO\'s decentralized stablecoin maintains peg during market volatility, demonstrating resilience of crypto-collateralized model.',
-    topics: ['reserve'],
-    assetSymbols: ['DAI'],
-    countryIsoCodes: [],
-  },
-  {
-    id: '7',
-    title: 'Nigeria sees surge in stablecoin remittances',
-    source: 'Rest of World',
-    url: 'https://restofworld.org',
-    publishedAt: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString(),
-    summary:
-      'Stablecoins become increasingly popular for cross-border payments in Nigeria amid currency restrictions.',
-    topics: ['payments'],
-    assetSymbols: ['USDT', 'USDC'],
-    countryIsoCodes: ['NG'],
-  },
-];
+// No mock fallback, on purpose. These hooks used to fall back to made-up headlines
+// stamped "2 hours ago" whenever the feeds failed, which put invented news on the
+// homepage. Now a failure surfaces as an error (the UI offers a retry) and an empty
+// feed surfaces as an empty list (the UI says "No headlines available").
 
 interface UseApiResult<T> {
   data: T | null;
@@ -471,11 +389,6 @@ export function usePaginatedNews(
       // Fetch more articles for pagination
       let newsData = await fetchRSSNewsCached(100);
 
-      // Fall back to mock data if no stablecoin articles found
-      if (newsData.length === 0) {
-        newsData = [...mockNews];
-      }
-
       // Apply filters
       newsData = applyNewsFilters(newsData, filters);
 
@@ -484,9 +397,9 @@ export function usePaginatedNews(
       setError(null);
     } catch (err) {
       console.error('Failed to fetch news:', err);
-      setAllData(mockNews);
-      setDisplayedData(mockNews.slice(0, pageSize));
-      setError(null);
+      setAllData([]);
+      setDisplayedData(null);
+      setError(err instanceof Error ? err : new Error('Failed to fetch news'));
     } finally {
       setIsLoading(false);
     }
@@ -533,20 +446,13 @@ export function useTopHeadlines(limit: number = 5): UseApiResult<NewsItem[]> {
     setIsLoading(true);
     try {
       // Try to fetch from RSS feeds first (uses cache if available)
-      let newsData = await fetchRSSNewsCached(limit);
-
-      // Fall back to mock data if no stablecoin articles found
-      if (newsData.length === 0) {
-        newsData = mockNews.slice(0, limit);
-      }
-
+      const newsData = await fetchRSSNewsCached(limit);
       setData(newsData);
       setError(null);
     } catch (err) {
       console.error('Failed to fetch headlines:', err);
-      // Fall back to mock data on error
-      setData(mockNews.slice(0, limit));
-      setError(null);
+      setData(null);
+      setError(err instanceof Error ? err : new Error('Failed to fetch headlines'));
     } finally {
       setIsLoading(false);
     }

@@ -158,13 +158,14 @@ export function NewsPage() {
               {/* Hero Section - Featured Articles */}
               {heroItems.length > 0 && <NewsHero items={heroItems} />}
 
-              {/* Grid Section - Remaining Articles */}
-              <NewsGrid
+              {/* Grid Section - Remaining Articles. Skipped when the hero already shows
+                  every article, so a quiet news day doesn't read as "no results". */}
+              {gridItems.length > 0 && <NewsGrid
                 items={gridItems}
                 isLoadingMore={isLoadingMore}
                 hasMore={hasMore}
                 onLoadMore={loadMore}
-              />
+              />}
             </>
           )}
 

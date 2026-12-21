@@ -1,39 +1,41 @@
 import { Landmark } from 'lucide-react';
 
-// Static data - update periodically from US Treasury TIC Data
-// Source: https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.html
-// Last updated: July 2026 TIC Data (released September 16, 2026)
+// Static data - update monthly from US Treasury TIC Table 5 (released mid-month, ~6 weeks' lag).
+// Source: https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.txt
+// Last updated: October 2026 TIC data (checked Dec 21, 2026)
 
 interface HolderData {
   name: string;
   holdings: number; // in billions
-  globalRank: number;
+  // Position among foreign holders in Table 5. null = below the 20 holders Table 5 lists,
+  // so no exact rank is published; shown as "20+" rather than a guessed number.
+  globalRank: number | null;
   type: 'country' | 'stablecoin';
   flag?: string;
 }
 
-// Top 8 foreign holders of US Treasury securities (July 2026)
-// Plus stablecoin issuers with their actual global rankings
+// Top 8 foreign holders of US Treasury securities (October 2026)
+// Plus stablecoin issuers placed in the same ranking
 const HOLDERS: HolderData[] = [
-  { name: 'Japan', holdings: 1103.9, globalRank: 1, type: 'country', flag: '🇯🇵' },
-  { name: 'United Kingdom', holdings: 998.3, globalRank: 2, type: 'country', flag: '🇬🇧' },
-  { name: 'China', holdings: 618.0, globalRank: 3, type: 'country', flag: '🇨🇳' },
-  { name: 'Belgium', holdings: 470.7, globalRank: 4, type: 'country', flag: '🇧🇪' },
-  { name: 'Cayman Islands', holdings: 460.1, globalRank: 5, type: 'country', flag: '🇰🇾' },
-  { name: 'Luxembourg', holdings: 442.1, globalRank: 6, type: 'country', flag: '🇱🇺' },
-  { name: 'Canada', holdings: 426.3, globalRank: 7, type: 'country', flag: '🇨🇦' },
-  { name: 'Ireland', holdings: 350.2, globalRank: 8, type: 'country', flag: '🇮🇪' },
-  // Stablecoin issuers with actual global rankings
-  // Tether: $141B direct Treasury exposure - ranks 18th globally (between Saudi Arabia $142.4B and South Korea $131.5B, July 2026 TIC). Last disclosed in the Q1 2026 attestation (BDO,
-  // snapshot 2026-03-31); the Q2 2026 attestation (snapshot 2026-06-30, published 2026-07-31; $187.75B total assets,
-  // $4.11B excess reserves) did not restate a standalone Treasury dollar figure, so $141B is retained.
-  // https://tether.to/en/transparency/
-  { name: 'Tether (USDT)', holdings: 141, globalRank: 18, type: 'stablecoin' },
-  // Circle USDC: $62.47B fund size of Circle Reserve Fund (USDXX) per BlackRock, Sept 30, 2026 - rank ~28 globally
-  // (approximate: below Germany $91.3B and UAE $64.9B in July 2026 TIC; recheck against slt_table5)
-  // https://www.blackrock.com/cash/en-us/products/329365/circle-reserve-fund
-  { name: 'Circle (USDC)', holdings: 62.47, globalRank: 28, type: 'stablecoin' },
+  { name: 'Japan', holdings: 1094.0, globalRank: 1, type: 'country', flag: '🇯🇵' },
+  { name: 'United Kingdom', holdings: 944.9, globalRank: 2, type: 'country', flag: '🇬🇧' },
+  { name: 'China', holdings: 558.7, globalRank: 3, type: 'country', flag: '🇨🇳' },
+  { name: 'Belgium', holdings: 503.4, globalRank: 4, type: 'country', flag: '🇧🇪' },
+  { name: 'Cayman Islands', holdings: 490.4, globalRank: 5, type: 'country', flag: '🇰🇾' },
+  { name: 'Luxembourg', holdings: 460.7, globalRank: 6, type: 'country', flag: '🇱🇺' },
+  { name: 'Canada', holdings: 429.9, globalRank: 7, type: 'country', flag: '🇨🇦' },
+  { name: 'Ireland', holdings: 367.5, globalRank: 8, type: 'country', flag: '🇮🇪' },
+  // Stablecoin issuers: Treasury securities held directly (repo excluded), the same
+  // basis as the country figures. Values match RESERVE_DATA in src/api/marketApi.ts.
+  // Tether $122.84B (BDO, Sept 30, 2026) sits between South Korea ($143.1B, #17) and
+  // Saudi Arabia ($122.0B), so it would be #18.
+  { name: 'Tether (USDT)', holdings: 122.84, globalRank: 18, type: 'stablecoin' },
+  // Circle $27.29B (USDC Reserve Report, Oct 30, 2026) is below the #20 holder in Table 5
+  // (Israel, $107.6B), and Table 5 no longer lists smaller holders.
+  { name: 'Circle (USDC)', holdings: 27.29, globalRank: null, type: 'stablecoin' },
 ];
+
+const rankLabel = (rank: number | null) => (rank === null ? '20+' : `#${rank}`);
 
 function formatBillions(value: number): string {
   if (value >= 1000) {
@@ -64,7 +66,7 @@ export function TreasuryHoldingsCard() {
             rel="noopener noreferrer"
             className="text-xs text-chrome-400 hover:text-chrome-600"
           >
-            Source: Jul 2026 TIC
+            Source: Oct 2026 TIC
           </a>
         </div>
         <p className="text-xs text-chrome-500 mt-1">
@@ -82,7 +84,7 @@ export function TreasuryHoldingsCard() {
             {formatBillions(stablecoinTotal)}
           </p>
           <p className="text-xs text-gold-500 mt-1">
-            Stablecoin issuers are emerging as major Treasury holders
+            Tether and Circle, Treasuries held directly (repo excluded)
           </p>
         </div>
 
@@ -93,7 +95,7 @@ export function TreasuryHoldingsCard() {
               {/* Global Rank */}
               <div className="w-7 text-center shrink-0">
                 <span className="text-xs font-semibold text-chrome-400">
-                  #{holder.globalRank}
+                  {rankLabel(holder.globalRank)}
                 </span>
               </div>
 
@@ -130,7 +132,7 @@ export function TreasuryHoldingsCard() {
               {/* Global Rank */}
               <div className="w-7 text-center shrink-0">
                 <span className="text-xs font-semibold text-gold-500">
-                  #{holder.globalRank}
+                  {rankLabel(holder.globalRank)}
                 </span>
               </div>
 

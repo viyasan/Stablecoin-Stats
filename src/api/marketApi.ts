@@ -432,22 +432,38 @@ export interface StablecoinReserve {
   treasuryHoldings: number; // Static from attestation reports (in dollars)
 }
 
-// Static data from attestation reports - update quarterly/monthly
-// Sources:
-// Tether Q2 2026 (BDO, snapshot 2026-06-30, published 2026-07-31): $187.75B total assets, ~$184.6B USDT in circulation,
-//   $4.11B excess reserves, gold >146 tons (+14 tons in-quarter), secured lending cut ~15%, ~$1.5B net operating profit.
-//   Q2 press materials did NOT restate a standalone US Treasury dollar figure, so treasuryHoldings retains the last
-//   disclosed direct-Treasury number ($141B, Q1 2026 BDO). USDT >60% of global stablecoin market cap.
-// Circle: https://www.circle.com/transparency (weekly disclosure)
-// Last updated: August 2026
+// Static data from attestation reports. Update each quarter (Tether) or month (Circle).
+//
+// treasuryHoldings = US Treasury securities held DIRECTLY. Treasury repo (cash lent
+// overnight against Treasuries) is a separate slice. This matches how the Treasury's TIC
+// table counts a country's holdings, so TreasuryHoldingsCard can rank issuers against
+// countries like for like. Keep the two files in step (CLAUDE.md data consistency rule).
+//
+// ReserveCompositionCard shows the "US Treasuries" slice as treasuryHoldings and scales
+// the other slices from it, so each percentage must be that slice's share of total assets.
+//
+// Tether: BDO ISAE 3000R report, Tether International, as of Sept 30, 2026 (published Oct 30, 2026).
+//   Total assets $191.45B. T-bills $122.84B (64.2%); overnight + term reverse repo $16.70B and
+//   cash/non-US bills $0.04B (8.8%); gold $19.08B (10.0%); bitcoin $8.37B (4.4%); secured loans
+//   $14.18B + public equities $4.18B + other investments $6.00B + corporate bonds $0.06B (12.8%).
+//   Excess reserves $7.95B. Tether's own release quotes "$132.4B direct and indirect" T-bills;
+//   that figure is not a line in BDO's table, so it isn't used here.
+//   https://assets.ctfassets.net/vyse88cgwfbl/7nQYtcoP9GxIUFSyro2dGK/8d0521470b9e99c8c0831019cabea4ee/ISAE_3000R_-_Opinion_Tether_International_Financial_Figure_30-09-2026.pdf
+// Circle: USDC Reserve Report (Deloitte examination), as of Oct 30, 2026.
+//   Total reserves $70.53B. Treasuries $27.29B (38.7%: $25.40B in the Circle Reserve Fund +
+//   $1.89B held outside it); Treasury repo $32.44B (46.0%); cash at banks and in the fund,
+//   net of settlement timing, $10.80B (15.3%). Circle Reserve Fund (USDXX) total: $58.97B.
+//   https://www.circle.com/transparency (Dec 17, 2026 live page: $68.1B reserves, no split).
+// Last updated: Dec 21, 2026
 const RESERVE_DATA = {
   USDT: {
     name: 'Tether',
-    lastUpdated: 'Q2 2026',
+    lastUpdated: 'Q3 2026',
     sourceUrl: 'https://tether.to/en/transparency/',
-    treasuryHoldings: 141_000_000_000, // $141B direct Treasury exposure (last disclosed, Q1 2026 BDO); Q2 attestation did not restate
+    treasuryHoldings: 122_840_000_000, // $122.84B T-bills held directly, BDO, Sept 30, 2026
     assets: [
-      { name: 'US Treasuries', percentage: 73, color: '#E2B050' },
+      { name: 'US Treasuries', percentage: 64, color: '#E2B050' },
+      { name: 'Treasury repo & cash', percentage: 9, color: '#F0CD7A' },
       { name: 'Gold', percentage: 10, color: '#D4A437' },
       { name: 'Bitcoin', percentage: 4, color: '#CD7F32' },
       { name: 'Secured Loans & Other', percentage: 13, color: '#ADB5BD' },
@@ -455,12 +471,13 @@ const RESERVE_DATA = {
   },
   USDC: {
     name: 'Circle',
-    lastUpdated: 'Sept 2026',
+    lastUpdated: 'Oct 2026',
     sourceUrl: 'https://www.circle.com/transparency',
-    treasuryHoldings: 62_470_000_000, // $62.47B fund size of Circle Reserve Fund (USDXX) per BlackRock as of Sept 30, 2026
+    treasuryHoldings: 27_290_000_000, // $27.29B Treasuries held directly, USDC Reserve Report, Oct 30, 2026
     assets: [
-      { name: 'US Treasuries & Repos', percentage: 80, color: '#D4A437' },
-      { name: 'Cash & Bank Deposits', percentage: 20, color: '#CD7F32' },
+      { name: 'US Treasuries', percentage: 39, color: '#D4A437' },
+      { name: 'Treasury repo', percentage: 46, color: '#E2B050' },
+      { name: 'Cash & Bank Deposits', percentage: 15, color: '#CD7F32' },
     ],
   },
 };

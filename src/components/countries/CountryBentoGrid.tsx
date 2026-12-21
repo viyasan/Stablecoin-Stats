@@ -38,10 +38,14 @@ function getCountryById(id: string): RegulationCountry | undefined {
 
 interface CountryBentoGridProps {
   className?: string;
+  /** Open this country's details on first render (from /regulation/:code). */
+  initialCountryId?: string;
 }
 
-export function CountryBentoGrid({ className = '' }: CountryBentoGridProps) {
-  const [selectedCountry, setSelectedCountry] = useState<RegulationCountry | null>(null);
+export function CountryBentoGrid({ className = '', initialCountryId }: CountryBentoGridProps) {
+  const [selectedCountry, setSelectedCountry] = useState<RegulationCountry | null>(
+    () => (initialCountryId ? getCountryById(initialCountryId) ?? null : null),
+  );
 
   const handleCountryClick = (countryId: string) => {
     const country = getCountryById(countryId);

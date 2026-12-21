@@ -35,7 +35,7 @@ describe('useCountryReserves', () => {
 
     // The US dataset tracks four DefiLlama assets; they must not cause four downloads.
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(Object.keys(result.current.data ?? {})).toHaveLength(4);
+    expect(Object.keys(result.current.data ?? {})).toHaveLength(15); // every US-issued coin, still one request
     expect(result.current.data?.usdc?.[0]).toEqual({ chain: 'Ethereum', amount: 40_000_000_000 });
   });
 

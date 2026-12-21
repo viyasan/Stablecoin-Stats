@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { GlobalKpiCard } from './GlobalKpiCard';
+import { GeniusHeroLink } from './GeniusHeroLink';
 
 const ROTATING_NAMES = [
   'digital dollars',
@@ -118,6 +119,9 @@ export function HeroSection() {
               View Yield
             </Link>
           </div>
+
+          {/* US focus: live US-issued supply + GENIUS countdown, links to /genius */}
+          <GeniusHeroLink />
         </div>
 
         {/* Right column */}

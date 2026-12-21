@@ -81,9 +81,9 @@ describe('useStablecoinReserves', () => {
       expect(result.current.isLoading).toBe(false);
     });
 
-    // Static attestation figures from RESERVE_DATA
-    expect(result.current.data?.usdt.treasuryHoldings).toBe(141_000_000_000);
-    expect(result.current.data?.usdc.treasuryHoldings).toBe(62_470_000_000);
+    // Static attestation figures from RESERVE_DATA: Treasuries held directly (BDO Sept 30, 2026; Circle Oct 30, 2026)
+    expect(result.current.data?.usdt.treasuryHoldings).toBe(122_840_000_000);
+    expect(result.current.data?.usdc.treasuryHoldings).toBe(27_290_000_000);
   });
 });
 

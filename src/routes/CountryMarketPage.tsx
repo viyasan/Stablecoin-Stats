@@ -17,6 +17,9 @@ import { getCountry } from '../data/countries';
  * dataset. Sections that depend on optional data (company profiles, timelines)
  * render only where the dataset provides it, so lighter countries simply omit them.
  */
+// The comparison table has a column per coin; beyond this it no longer fits.
+const COMPARISON_MAX = 6;
+
 export function CountryMarketPage() {
   const { slug = '' } = useParams();
   const dataset = getCountry(slug);
@@ -63,13 +66,13 @@ export function CountryMarketPage() {
           <CountryFlag slug={meta.slug} />
         </div>
         <p className="text-lg text-chrome-500">{meta.tagline}</p>
-        {/* The US page shows a few headline issuers; the full sourced list lives on /genius. */}
+        {/* Charter and GENIUS status for these coins live on /genius. */}
         {meta.slug === 'us' && (
           <Link
             to="/genius"
             className="inline-flex items-center gap-1 mt-3 rounded-lg border border-gold-500/40 bg-gold-50 px-3 py-2 text-sm font-medium text-gold-600 hover:bg-gold-100"
           >
-            Every US dollar stablecoin with live supply and GENIUS status: open the GENIUS Tracker →
+            Charter, GENIUS application and waiver status for each coin: open the GENIUS Tracker →
           </Link>
         )}
       </div>
@@ -103,13 +106,27 @@ export function CountryMarketPage() {
         </div>
       </section>
 
-      {/* Comparison Table */}
+      {/* Comparison Table. It has one column per coin, so with more than
+          COMPARISON_MAX coins (the US has 15) it shows the largest four and points
+          to /genius, which compares every coin in one sortable table. */}
       <section className="mb-8">
         <ComparisonTable
-          heading={`${meta.demonym} Stablecoins - Across the Board`}
-          stablecoins={stablecoins}
+          heading={
+            stablecoins.length > COMPARISON_MAX
+              ? `${meta.demonym} Stablecoins - The Four Largest`
+              : `${meta.demonym} Stablecoins - Across the Board`
+          }
+          stablecoins={stablecoins.length > COMPARISON_MAX ? stablecoins.slice(0, 4) : stablecoins}
           exchanges={exchanges || []}
         />
+        {stablecoins.length > COMPARISON_MAX && (
+          <p className="mt-3 text-sm text-chrome-500">
+            All {stablecoins.length} side by side, with charter and GENIUS status:{' '}
+            <Link to="/genius" className="font-medium text-gold-600 hover:text-gold-700">
+              GENIUS Tracker →
+            </Link>
+          </p>
+        )}
       </section>
 
       {/* Honourable Mentions */}

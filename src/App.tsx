@@ -9,7 +9,6 @@ import {
   CountryMarketPage,
   CountriesIndexPage,
   CountriesPage,
-  CountryDetailPage,
   NewsPage,
   DisclaimerPage,
   YieldsPage,
@@ -81,7 +80,7 @@ function App() {
 
           {/* Regulation tracker — moved off /countries to match its nav label */}
           <Route path="/regulation" element={<CountriesPage />} />
-          <Route path="/regulation/:code" element={<CountryDetailPage />} />
+          <Route path="/regulation/:code" element={<CountriesPage />} />
 
           {/* Countries section — issuer and market deep-dives, one page per country.
               A slug with no dataset forwards to its regulation page; see CountryMarketPage. */}

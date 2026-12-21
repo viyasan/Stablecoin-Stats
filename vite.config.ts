@@ -6,6 +6,17 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
+      // News RSS feeds. Same paths as the api/rss/[feed].ts function in production.
+      '/api/rss/coindesk': {
+        target: 'https://www.coindesk.com',
+        changeOrigin: true,
+        rewrite: () => '/arc/outboundfeeds/rss',
+      },
+      '/api/rss/cointelegraph': {
+        target: 'https://cointelegraph.com',
+        changeOrigin: true,
+        rewrite: () => '/rss',
+      },
       '/api/llama-stablecoins': {
         target: 'https://stablecoins.llama.fi',
         changeOrigin: true,

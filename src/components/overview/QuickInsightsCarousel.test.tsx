@@ -19,7 +19,7 @@ describe('QuickInsightsCarousel', () => {
 
     expect(screen.getByText(/Quick Market Insights/i)).toBeInTheDocument();
     // First insight should be visible
-    expect(screen.getByText(/USDT and USDC together control/i)).toBeInTheDocument();
+    expect(screen.getByText(/USDT and USDC together hold/i)).toBeInTheDocument();
   });
 
   it('shows navigation buttons', () => {
@@ -41,7 +41,7 @@ describe('QuickInsightsCarousel', () => {
     });
 
     // Second insight should now be visible
-    expect(screen.getByText(/Ethereum and Tron blockchains host roughly 80%/i)).toBeInTheDocument();
+    expect(screen.getByText(/Ethereum and Tron host roughly 80%/i)).toBeInTheDocument();
   });
 
   it('navigates to previous insight when clicking previous button', () => {
@@ -62,7 +62,7 @@ describe('QuickInsightsCarousel', () => {
     });
 
     // First insight should be visible again
-    expect(screen.getByText(/USDT and USDC together control/i)).toBeInTheDocument();
+    expect(screen.getByText(/USDT and USDC together hold/i)).toBeInTheDocument();
   });
 
   it('wraps around when navigating past the last insight', () => {
@@ -79,14 +79,14 @@ describe('QuickInsightsCarousel', () => {
     }
 
     // Should wrap back to first insight
-    expect(screen.getByText(/USDT and USDC together control/i)).toBeInTheDocument();
+    expect(screen.getByText(/USDT and USDC together hold/i)).toBeInTheDocument();
   });
 
   it('auto-rotates every 6 seconds', () => {
     render(<QuickInsightsCarousel />);
 
     // Initial insight
-    expect(screen.getByText(/USDT and USDC together control/i)).toBeInTheDocument();
+    expect(screen.getByText(/USDT and USDC together hold/i)).toBeInTheDocument();
 
     // Advance timer by 6 seconds (auto-rotate interval) + flip delay
     act(() => {
@@ -94,7 +94,7 @@ describe('QuickInsightsCarousel', () => {
     });
 
     // Should now show second insight
-    expect(screen.getByText(/Ethereum and Tron blockchains host roughly 80%/i)).toBeInTheDocument();
+    expect(screen.getByText(/Ethereum and Tron host roughly 80%/i)).toBeInTheDocument();
   });
 
   it('pauses auto-rotation on hover', () => {
@@ -111,7 +111,7 @@ describe('QuickInsightsCarousel', () => {
     });
 
     // Should still show first insight (paused)
-    expect(screen.getByText(/USDT and USDC together control/i)).toBeInTheDocument();
+    expect(screen.getByText(/USDT and USDC together hold/i)).toBeInTheDocument();
   });
 
   it('resumes auto-rotation on mouse leave', () => {
@@ -129,7 +129,7 @@ describe('QuickInsightsCarousel', () => {
     });
 
     // Should now show second insight
-    expect(screen.getByText(/Ethereum and Tron blockchains host roughly 80%/i)).toBeInTheDocument();
+    expect(screen.getByText(/Ethereum and Tron host roughly 80%/i)).toBeInTheDocument();
   });
 
   it('shows dot indicators for each insight', () => {
@@ -152,6 +152,6 @@ describe('QuickInsightsCarousel', () => {
     });
 
     // Third insight should be visible
-    expect(screen.getByText(/over 380 stablecoins/i)).toBeInTheDocument();
+    expect(screen.getByText(/about 490 stablecoins/i)).toBeInTheDocument();
   });
 });
