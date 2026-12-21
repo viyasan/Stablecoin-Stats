@@ -33,9 +33,11 @@ export function NewsGrid({
   hasMore = false,
   onLoadMore,
 }: NewsGridProps) {
-  // Trim items to only show complete rows
+  // Trim items to only show complete rows. If there aren't enough for one full row
+  // (a quiet news day), show what there is: hiding real articles behind a
+  // "no articles found" message would be wrong.
   const completeRowCount = getCompleteRowItemCount(items.length);
-  const displayItems = items.slice(0, completeRowCount);
+  const displayItems = completeRowCount > 0 ? items.slice(0, completeRowCount) : items;
 
   if (displayItems.length === 0) {
     return (
