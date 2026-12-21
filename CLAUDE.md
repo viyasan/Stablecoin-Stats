@@ -41,7 +41,7 @@ src/
   types/         # Shared TypeScript interfaces
   utils/         # Formatting and calculation helpers
   config/        # API URLs, feature flags, cache durations
-  data/          # Static datasets (Canadian stablecoins)
+  data/          # Static datasets (country stablecoin registry in data/countries/)
   test/          # Test setup (jsdom, matchMedia mock, ResizeObserver mock)
 ```
 
@@ -68,11 +68,15 @@ Hooks live in `src/api/` and are re-exported from `src/api/index.ts`.
 
 | Source | File | Type |
 |--------|------|------|
-| DefiLlama API | `src/api/marketApi.ts` | Live — market caps, charts, chain breakdown, stablecoin list |
-| US Treasury TIC Data | `TreasuryHoldingsCard.tsx` | Static — Jan 2026 foreign holder rankings |
-| Tether/Circle Attestations | `marketApi.ts` RESERVE_DATA | Static — treasury holdings ($141B/$46B) |
-| Transaction KPIs | `TransactionKpiCard.tsx` | Static — Visa/Allium sourced metrics |
-
+| DefiLlama API | `src/api/marketApi.ts`, `yieldApi.ts`, `useCountryReserves.ts` | Live — market caps, charts, chain breakdown, stablecoin list, yields, country stablecoin supply |
+| Supabase cache | `api/market-summary.ts`, `api/cron/refresh.ts` | Live — daily Vercel cron snapshot of DefiLlama; `marketApi.ts` falls back to DefiLlama directly |
+| On-chain RPC | `src/api/useCountryReserves.ts` | Live — per-chain token supply for issuers not on DefiLlama (e.g. QCAD) |
+| News RSS | `src/api/newsApi.ts` via `api/rss/[feed].ts` | Live — CoinDesk / CoinTelegraph, fetched server-side (no CORS on the feeds). No mock fallback: never show invented headlines |
+| US Treasury TIC Data | `TreasuryHoldingsCard.tsx` | Static — October 2026 Table 5 (top 8 + Tether #18; Circle "20+", below the 20 holders Table 5 lists) |
+| Tether/Circle Attestations | `marketApi.ts` RESERVE_DATA, `TreasuryHoldingsCard.tsx` | Static — Treasuries held directly (repo separate): Tether $122.84B (BDO, Sept 30, 2026), Circle $27.29B (USDC Reserve Report, Oct 30, 2026) |
+| Country stablecoin registry | `src/data/countries/` (`canada.ts`, `us.ts`, `uk.ts`, `mexico.ts`) | Static — issuer profiles, timelines, attested supply. `us.ts` lists all 15 US-issued coins (Dec 2026), kept in step with `src/data/genius` by `us-genius.test.ts` |
+| Global regulation | `src/components/countries/regulationMapData.ts` | Static — 11 jurisdictions, `lastVerified` per entry (Oct 2026) |
+| Insights | `news/InsightsSection.tsx` | Static — curated reports (Dec 2026); check every link resolves when updating |
 | DefiLlama API (GENIUS Tracker) | `api/genius.ts` → `src/data/genius/compute.ts` | Live, cached hourly at the CDN; last good copy in Supabase `genius_cache`; daily row in `genius_snapshots` via the cron |
 | GENIUS status (charters, OCC register, watchlist, key dates) | `src/data/genius/*.ts` | Hand-maintained and sourced. Validated before every build (`vitest run src/data/genius`) |
 
