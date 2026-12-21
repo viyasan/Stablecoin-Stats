@@ -13,6 +13,11 @@
 // The math lives in src/data/genius/compute.ts and is shared with the browser
 // fallback and the tests.
 
+// Edge runtime, like api/og.tsx: Vercel bundles its imports. Node functions in this
+// "type": "module" package load extensionless relative imports at runtime and crash
+// (FUNCTION_INVOCATION_FAILED), which is what happened on first deploy.
+export const config = { runtime: 'edge' };
+
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { computeTracker, type TrackerData } from '../src/data/genius/compute';
 
